@@ -11,7 +11,7 @@
     "name": "Valued Delivery Slip (choose when printing)",
     "summary": "Adds a 'Delivery Slip (Valued)' entry to the Print menu, "
     "next to the standard Delivery Slip",
-    "version": "16.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "Warehouse Management",
     "author": "ZerEVer",
     "license": "AGPL-3",
