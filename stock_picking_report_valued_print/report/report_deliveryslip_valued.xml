@@ -52,7 +52,7 @@
                 <th
                     name="th_sml_discount"
                     class="text-end"
-                    groups="product.group_discount_per_so_line"
+                    groups="sale.group_discount_per_so_line"
                 >
                     <strong>Discount</strong>
                 </th>
@@ -66,7 +66,16 @@
         </xpath>
         <!-- Valued lines are printed one per move line (no "Ordered" column) -->
         <xpath expr="//th[@name='th_sml_qty_ordered']" position="attributes">
-            <attribute name="t-if" add="and not show_valued" separator=" " />
+            <attribute name="t-if" add="not show_valued" separator="and" />
+        </xpath>
+        <!--
+            In 18 the "Lot/Serial Number" header is the t-else branch of the
+            "Ordered" one, so it has to be given an explicit t-if, otherwise it
+            is printed when the "Ordered" column is hidden above.
+        -->
+        <xpath expr="//th[@name='lot_serial']" position="attributes">
+            <attribute name="t-else" />
+            <attribute name="t-if">has_serial_number</attribute>
         </xpath>
         <!--
             Force the per move line branch when valued. The xpaths target the
@@ -78,19 +87,19 @@
             expr="//tr[@t-foreach='package_move_lines'][@t-as='move_line']/.."
             position="attributes"
         >
-            <attribute name="t-if" add="or show_valued" separator=" " />
+            <attribute name="t-if" add="show_valued" separator="or" />
         </xpath>
         <xpath
             expr="//t[@name='no_package_move_lines']//tr[@t-foreach='move_lines'][@t-as='move_line']/.."
             position="attributes"
         >
-            <attribute name="t-if" add="or show_valued" separator=" " />
+            <attribute name="t-if" add="show_valued" separator="or" />
         </xpath>
         <xpath
-            expr="//tr[@t-foreach='o.move_line_ids'][@t-as='move_line']/.."
+            expr="//tr[@t-foreach='o.move_ids.move_line_ids'][@t-as='move_line']/.."
             position="attributes"
         >
-            <attribute name="t-if" add="or show_valued" separator=" " />
+            <attribute name="t-if" add="show_valued" separator="or" />
         </xpath>
         <xpath expr="//table[@name='stock_move_line_table']" position="after">
             <t t-if="show_valued">
@@ -164,7 +173,7 @@
         inherit_id="stock.stock_report_delivery_has_serial_move_line"
         priority="99"
     >
-        <xpath expr="//td[@name='move_line_lot_qty_done']" position="after">
+        <xpath expr="//td[@name='move_line_lot_quantity']" position="after">
             <t t-if="show_valued">
                 <td name="td_sml_unit_price" class="text-end">
                     <span t-field="move_line.sale_price_unit" />
@@ -172,7 +181,7 @@
                 <td
                     name="td_sml_discount"
                     class="text-end"
-                    groups="product.group_discount_per_so_line"
+                    groups="sale.group_discount_per_so_line"
                 >
                     <span t-field="move_line.sale_discount" />
                 </td>

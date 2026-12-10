@@ -70,8 +70,7 @@ class TestStockPickingReportValuedPrint(common.TransactionCase):
         self.sale_order.action_confirm()
         picking = self.sale_order.picking_ids
         picking.action_assign()
-        for move in picking.move_ids:
-            move.quantity_done = move.product_uom_qty
+        picking.move_ids.picked = True
         picking._action_done()
         self.assertEqual(picking.state, "done")
         return picking
@@ -128,7 +127,7 @@ class TestStockPickingReportValuedPrint(common.TransactionCase):
         self.assertTrue(len(self.sale_order.picking_ids))
         for picking in self.sale_order.picking_ids:
             picking.action_assign()
-            picking.move_line_ids.qty_done = 2.0
+            picking.move_line_ids.quantity = 2.0
             self.assertEqual(picking.amount_untaxed, 200.0)
             self.assertEqual(picking.amount_tax, 30.0)
             self.assertEqual(picking.amount_total, 230.0)
@@ -163,6 +162,9 @@ class TestStockPickingReportValuedPrint(common.TransactionCase):
         self.assertIn("td_sml_subtotal", html)
         self.assertIn("valued_picking_amounts", html)
         self.assertNotIn("th_sml_qty_ordered", html)
+        # In 18 the "Lot/Serial Number" header is the t-else branch of the
+        # "Ordered" one: it must not be printed when the valued columns are.
+        self.assertNotIn("Lot/Serial Number", html)
 
     def test_13_valued_report_only_for_sale_deliveries(self):
         """A picking without sale order prints as the normal one"""
@@ -193,7 +195,7 @@ class TestStockPickingReportValuedPrint(common.TransactionCase):
         )
         picking.action_confirm()
         picking.action_assign()
-        picking.move_ids.quantity_done = 1
+        picking.move_ids.picked = True
         picking._action_done()
         html = self._render(VALUED_REPORT, picking)
         self.assertNotIn("th_sml_unit_price", html)
